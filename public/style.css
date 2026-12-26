@@ -23,7 +23,7 @@ h2 {
 
 .calendar-top-toolbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: first baseline;
     align-items: flex-end;
     gap: 12px;
     margin-bottom: 8px;
@@ -99,6 +99,26 @@ h2 {
 .new-scrim-btn{
     margin-left: auto;
     display: flex;
+}
+
+.calendar-row {
+    position: relative;
+}
+
+.week-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 8px;
+    cursor: pointer;
+}
+
+#prev-week-btn {
+    right: calc(100% + 10px);
+}
+
+#next-week-btn {
+    left: calc(100% + 10px);
 }
 
 .week-calendar {

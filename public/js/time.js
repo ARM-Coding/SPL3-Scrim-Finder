@@ -56,3 +56,15 @@ export function getFormattedWeekRange(referenceDate = new Date()) {
      * The expression ${} lets you use that result.
      */
 }
+
+/**
+ * Returns a date shifted by the given number of weeks from today
+ * @param {number} weekOffset is 0 for current week, and 1 for next week.
+ * @returns {Date}
+ * @author Alex
+ */
+export function getWeekReferenceDate(weekOffset = 0) {
+    const date = new Date();
+    date.setDate(date.getDate() + weekOffset * 7);
+    return date;
+}

@@ -36,17 +36,23 @@
                     <label><input type="checkbox" name="div" value="1"><span>1</span></label>
                     <label><input type="checkbox" name="div" value="X"><span>X</span></label>
                 </fieldset>
-                <button class="new-scrim-btn" id="new-scrim-btn">+ New Scrim</button>
             </div>
 
-            <div class="week-calendar" id="week-calendar"> <!-- The actual calendar -->
+            <div class="calendar-row">
+                <button type="button" id="prev-week-btn" class="week-nav-btn" aria-label="Previous week" hidden>&larr;</button>
 
+                <div class="week-calendar" id="week-calendar"> <!-- The actual calendar -->
+
+                </div>
+
+                <button type="button" id="next-week-btn" class="week-nav-btn" aria-label="Next week">&rarr;</button>
             </div>
 
             <div class="calendar-bottom-toolbar"> <!-- The toolbar that sits at the bottom of the calendar -->
                 <label class="my-scrims">My Scrims
                     <input type="checkbox">
                 </label>
+                <button class="new-scrim-btn" id="new-scrim-btn">+ New Scrim</button>
             </div>
         </div>
 
