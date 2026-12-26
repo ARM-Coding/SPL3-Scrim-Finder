@@ -18,7 +18,7 @@ h2 {
     display: grid;
     grid-template-columns: 60px repeat(7, 1fr);
     grid-template-rows: minmax(34px, auto);
-    grid-auto-rows: minmax(24px, auto);
+    grid-auto-rows: minmax(22px, auto);
     width: min(92%, 900px);
     margin: 0 auto 24px;
     border: 2px solid #000;

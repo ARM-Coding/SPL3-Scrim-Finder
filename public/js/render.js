@@ -71,7 +71,7 @@ export function generateCalendar() {
         minutes += interval
     ) {
         const hours = Math.floor(minutes / 60); // Calculate the hour time and round it down to eliminate decimals
-        const remainingMinutes = minutes % 60; // Get the minutes within that hour. This is usefull if the interval changes to smth like 30m
+        const remainingMinutes = minutes % 60; // Get the minutes within that hour. This is useful if the interval changes to smth like 30m
         const formattedTime =
         `${String(hours).padStart(2, '0')}:${String(remainingMinutes).padStart(2, '0')}`; // Format it as, for example: "12:00"
 
