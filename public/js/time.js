@@ -9,7 +9,7 @@ export function getCurrentWeekRange(referenceDate = new Date()) {
      * 1. We make an unlinked copy of today's date (JS being JS)
      * 2. Count how many days ago last Monday was
      * 3. Calculate the day the current week started
-     * 4. We normalize the obtained time
+     * 4. Normalize the obtained time
      */
     const start = new Date(referenceDate); // 
     const daysSinceMonday = (start.getDay() + 6) % 7;
