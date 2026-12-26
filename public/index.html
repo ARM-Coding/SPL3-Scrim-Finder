@@ -10,14 +10,44 @@
     
     <header>
         <h1>Scrim Finder</h1>
+        <h2 id="week-on-grid">Start - End</h2>
         <button type="button" id="login-btn">Log in</button>
     </header>
 
     <section>
-        <h2 id="week-on-grid">Start - End</h2>
 
-        <div class="week-calendar" id="week-calendar">
-            
+        <div class="calendar-wrapper"> <!-- Main wrapper of the whole calendar -->
+            <div class="calendar-top-toolbar"> <!-- The toolbar that sits on top of the calendar -->
+                <p class="filter-label">Filter by:</p>
+                <label class="team-search">Teams:
+                    <input type="text" title="Search teams by their name!">
+                </label>
+                <fieldset class="div-filter" id="div-filter">
+                    <legend>Divs:</legend>
+                    <label><input type="checkbox" name="div" value="10"><span>10</span></label>
+                    <label><input type="checkbox" name="div" value="9"><span>9</span></label>
+                    <label><input type="checkbox" name="div" value="8"><span>8</span></label>
+                    <label><input type="checkbox" name="div" value="7"><span>7</span></label>
+                    <label><input type="checkbox" name="div" value="6"><span>6</span></label>
+                    <label><input type="checkbox" name="div" value="5"><span>5</span></label>
+                    <label><input type="checkbox" name="div" value="4"><span>4</span></label>
+                    <label><input type="checkbox" name="div" value="3"><span>3</span></label>
+                    <label><input type="checkbox" name="div" value="2"><span>2</span></label>
+                    <label><input type="checkbox" name="div" value="1"><span>1</span></label>
+                    <label><input type="checkbox" name="div" value="X"><span>X</span></label>
+                </fieldset>
+                <button class="new-scrim-btn" id="new-scrim-btn">+ New Scrim</button>
+            </div>
+
+            <div class="week-calendar" id="week-calendar"> <!-- The actual calendar -->
+
+            </div>
+
+            <div class="calendar-bottom-toolbar"> <!-- The toolbar that sits at the bottom of the calendar -->
+                <label class="my-scrims">My Scrims
+                    <input type="checkbox">
+                </label>
+            </div>
         </div>
 
     </section>
