@@ -30,7 +30,7 @@ const weekDaysAlt = [
  * Defining the time cofiguration of the calendar
  */
 const calendarStartTime = 0; // Starts at 00:00
-const calendarEndingTime = 24 * 60; // Ends at 24:00
+const calendarEndingTime = 23 * 60; // Ends at 23:00
 const interval = 60; // Goes in 60m intervals
 
 /**
@@ -60,7 +60,7 @@ export function generateCalendar() {
         weekCalendar.appendChild(dayHeader);
     }
 
-    /**
+    /*
      * Here we're gonna be creating the complete body of the calendar, starting with the time slots.
      * 1. Within the "for" loop, we initialize the counter at "calendarStartTime"
      * 2. If the amount of minutes currently counted is less that "calendarEndingTime", the loop continues
@@ -86,13 +86,24 @@ export function generateCalendar() {
 
         weekCalendar.appendChild(timeLabel);
 
-        /**
+        /*
          * For each time slot we generate, we generate 7 calendar cells, one for each day of the week.
          */
         for (const day of weekDays) {
-            const cell = document.createElement("button");
+            const cell = document.createElement("div");
             cell.classList.add('calendar-cell');
             cell.dataset.day = day.toLowerCase();
+
+            for (const offset of [0, 30]) {
+                const slotMinutes = offset;
+                const halfCell = document.createElement("button");
+                halfCell.type="button";
+                halfCell.classList.add('half-slot');
+                halfCell.dataset.day = day.toLowerCase();
+                halfCell.dataset.minutes = String(slotMinutes);
+                cell.appendChild(halfCell);
+
+            }
 
             weekCalendar.appendChild(cell);
         }
