@@ -180,6 +180,10 @@ h2 {
     background: transparent;
     padding: 0;
 }
+.half-slot.highlighted,
+.half-slot.highlighted:hover {
+    background-color: #8ad8ff;
+}
 
 .half-slot:hover {
     background-color: #e9e9e9;
