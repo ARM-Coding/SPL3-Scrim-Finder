@@ -22,6 +22,20 @@ let isScrimPostingMode = false;
  */ 
 const selectedSlots = new Set();
 
+// Retrieve from the DOM the checkbox that applies the current config to all pending Scrims if checked
+const applyConfigForAllScrimsCheck = document.getElementById("apply-config-for-all-scrims");
+
+// Retrieve the dialog buttons from the DOM
+const postScrimsBtn = document.getElementById("post-scrims-btn");
+const nextScrimBtn = document.getElementById("next-scrim-post-btn");
+const prevScrimBtn = document.getElementById("prev-scrim-post-btn");
+
+// Save the week label of the Dialog menu ("This Week", "Next Week", etc)
+const weekSelected = document.getElementById("week-of-scrim");
+
+// Save date range that scrim starts and ends on
+const scrimPostRange = document.getElementById("scrim-post-range");
+
 /*
  * This Array holds the Scrim Posts the user created and confirmed.
  */
@@ -45,7 +59,10 @@ const dragSelection = {
 // EventListener for the "New Scrim" button. Activates the Scrim Posting mode
 newScrimBtn.addEventListener('click', () => {
     isScrimPostingMode = true;
+    confirmScrimBtn.disabled = selectedSlots.size === 0;
     updateScrimSelectionInterface();
+    applyConfigForAllScrimsCheck.checked = true;
+    applyConfigForAllScrimsCheck.removeAttribute("hidden");
 });
 
 // EventListener for the scrims "Cancel" button. Clears all the selections from the Set and deactivates Scrim Posting mode
@@ -67,6 +84,7 @@ confirmScrimBtn.addEventListener('click', () => {
         console.log("There are no selections to save!")
     }
     selectedSlots.clear();
+    confirmScrimBtn.disabled = true;
     syncHighlights();
 });
 
@@ -106,8 +124,6 @@ weekCalendar.addEventListener('pointerdown', (event) => {
     dragSelection.anchorMinutes = Number(selectedCell.dataset.minutes);
     dragSelection.currentMinutes = Number(selectedCell.dataset.minutes);
     syncHighlights();
-
-    confirmScrimBtn.removeAttribute("disabled");
 
 });
 
@@ -244,10 +260,8 @@ function finishDrag(succesful) {
     dragSelection.anchorMinutes = null;
     dragSelection.currentMinutes = null;
 
-    // Disabling the button if the no selections have yet been made
-    if (selectedSlots.size == 0) {
-        confirmScrimBtn.setAttribute("disabled", "true");
-    }
+    // Enable Confirm! only when at least one valid selection has been saved
+    confirmScrimBtn.disabled = selectedSlots.size === 0;
 
     syncHighlights();
 
@@ -264,14 +278,15 @@ function normalizeScrimPosts() {
     // They still have the format from the Set (String separated with ":")
     const slotsInSets = [...selectedSlots];
 
-    // Save each scrim slot as an actual object inside an array
+    // Save each scrim slot as an actual object inside an array (parsed as local dates)
     const intervals = slotsInSets.map((slot) => {
         const [date, start, end] = slot.split(":");
+        const [year, month, day] = date.split("-").map(Number);
 
         // Following this structure!
         return {
-            dateStart: new Date(date),
-            dateEnd: new Date(date),
+            dateStart: new Date(year, month - 1, day),
+            dateEnd: new Date(year, month - 1, day),
             startTime: Number(start),
             endTime: Number(end)
         };
@@ -303,19 +318,24 @@ function normalizeScrimPosts() {
                 
                 currentMergedSlot.endTime = nextSlot.endTime;
 
-            // Merge intervals from consecutive days and times
-            } else if (nextSlot.startTime - currentMergedSlot.endTime === -1410 &&
-                nextSlot.dateStart.getTime() - currentMergedSlot.dateEnd.getTime() === 86400000
-            ) {
-
-                currentMergedSlot.dateEnd = nextSlot.dateEnd;
-                currentMergedSlot.endTime = nextSlot.endTime;
-            
-            // If the current interval cant be merged in any way, save the accumulator to "mergedSlots" 
-            // and start building a new accumulator
+            // Merge intervals from consecutive days and times (DST-safe calendar day check)
             } else {
-                mergedSlots.push(currentMergedSlot);
-                currentMergedSlot = { ...nextSlot };
+                const dayAfterEnd = new Date(currentMergedSlot.dateEnd);
+                dayAfterEnd.setDate(dayAfterEnd.getDate() + 1);
+                const isConsecutiveDay =
+                    nextSlot.dateStart.getFullYear() === dayAfterEnd.getFullYear() &&
+                    nextSlot.dateStart.getMonth() === dayAfterEnd.getMonth() &&
+                    nextSlot.dateStart.getDate() === dayAfterEnd.getDate();
+
+                if (nextSlot.startTime - currentMergedSlot.endTime === -1410 && isConsecutiveDay) {
+                    currentMergedSlot.dateEnd = nextSlot.dateEnd;
+                    currentMergedSlot.endTime = nextSlot.endTime;
+                } else {
+                    // If the current interval cant be merged in any way, save the accumulator to "mergedSlots" 
+                    // and start building a new accumulator
+                    mergedSlots.push(currentMergedSlot);
+                    currentMergedSlot = { ...nextSlot };
+                }
             }
 
     }
@@ -326,22 +346,49 @@ function normalizeScrimPosts() {
     // We clear the set where we temporarily saved the Scrim selections
     selectedSlots.clear();
 
-    setUpScrimPosts(mergedSlots);
+    setUpScrimPosts(mergedSlots, mergedSlots.length);
 
 }
+
+let currentMergedSlotsCount = 0;
+
+/**
+ * Shows "Post!" and hides "Next" when the checkbox is checked or there is only 1 scrim post.
+ * Otherwise (unchecked and 2+ scrim posts), hides "Post!" and shows "Next".
+ */
+function updateDialogInfoAndBtns() {
+    const hideExtenedInfo = applyConfigForAllScrimsCheck.checked || currentMergedSlotsCount <= 1;
+    postScrimsBtn.hidden = !hideExtenedInfo;
+    nextScrimBtn.hidden = hideExtenedInfo;
+    prevScrimBtn.hidden = hideExtenedInfo;
+    
+    const applyAllLabel = applyConfigForAllScrimsCheck.closest('label');
+    if (applyAllLabel) {
+        applyAllLabel.hidden = currentMergedSlotsCount <= 1;
+    }
+    applyConfigForAllScrimsCheck.hidden = currentMergedSlotsCount <= 1;
+}
+
+applyConfigForAllScrimsCheck.addEventListener('change', () => {
+    updateDialogInfoAndBtns();
+});
 
 /**
  * 
  * @param {Array} mergedSlots 
  * @author Alex
  */
-function setUpScrimPosts(mergedSlots) {
+function setUpScrimPosts(mergedSlots, numberOfScrimPosts) {
     
-    configureScrims.showModal();
-    updateWeekLabelOnScrimCreation(mergedSlots[0]);
-    updateRangeLabelOnScrimCreation(mergedSlots[0])
+    let currentlyViewedScrimPost = 0;
+    if (numberOfScrimPosts === 0) return;
 
-    const numberOfScrimPosts = mergedSlots.length;
+    currentMergedSlotsCount = numberOfScrimPosts;
+    updateDialogInfoAndBtns();
+
+    configureScrims.showModal();
+    updateWeekLabelOnScrimCreation(mergedSlots[currentlyViewedScrimPost]);
+    updateRangeLabelOnScrimCreation(mergedSlots[currentlyViewedScrimPost]);
 
 }
 
@@ -361,10 +408,6 @@ function updateWeekLabelOnScrimCreation({
     dateStart,
     dateEnd
 }) {
-
-    // Save the neccessary DOM element
-    const weekSelected = document.getElementById("week-of-scrim");
-
     // Figure out in what weeks its starting and ending date fall on.
     const startWeek = thisOrNextWeek(dateStart);
     const endWeek = thisOrNextWeek(dateEnd);
@@ -404,14 +447,17 @@ function updateRangeLabelOnScrimCreation({
     startTime,
     endTime
 }) {
-
-    // Save the neccessary DOM element
-    const scrimPostRange = document.getElementById("scrim-post-range");
-
     // Figure the name of the week day it starts and ends on
     const scrimWeekDayStart = getDayOfTheWeek(dateStart, 1);
-    const scrimWeekDayEnd = getDayOfTheWeek(dateEnd, 1);
-    // console.log(scrimWeekDayEnd, scrimWeekDayStart); <--- Testing stuff
+
+    // Compute ending date (adding 30m since the last selected half-slot is inclusive)
+    const totalEndMinutes = endTime + 30;
+    const endDayOffset = Math.floor(totalEndMinutes / 1440);
+    const wrappedEndMinutes = totalEndMinutes % 1440;
+
+    const effectiveDateEnd = new Date(dateEnd);
+    effectiveDateEnd.setDate(effectiveDateEnd.getDate() + endDayOffset);
+    const scrimWeekDayEnd = getDayOfTheWeek(effectiveDateEnd, 1);
 
     // Retrieve the hour of the day it starts on from the minutes since midnight stored on "startTime"
     const scrimHourStart = String(Math.floor(startTime / 60)).padStart(2, "0");
@@ -422,22 +468,8 @@ function updateRangeLabelOnScrimCreation({
     // Format the starting time
     const scrimTimeStart = scrimHourStart + ":" + scrimMinuteStart;
 
-    // Retrieve the minutes of hour it ends on. 
-    // We add 30 extra minutes bc we assume the last cell selected is also included in the Post.
-    // Calculating the minutes before the hour is needed here.
-    const scrimMinuteEnd = String((endTime + 30) % 60).padStart(2, "0");
-    let scrimHourEnd = -1; // Placeholder initialization
-
-    // We calculate the hour it ends on and account for any possible rollover that we might have cause 
-    // when calculating the minutes ending time
-    scrimMinuteEnd == 0 ? 
-    scrimHourEnd = String(Math.floor(endTime / 60) + 1).padStart(2, "0") : 
-    scrimHourEnd = String(Math.floor(endTime / 60)).padStart(2, "0");
-
-    // Correct 24:00 as 00:00
-    if (scrimHourEnd === "24") {
-        scrimHourEnd = "00";
-    }
+    const scrimHourEnd = String(Math.floor(wrappedEndMinutes / 60)).padStart(2, "0");
+    const scrimMinuteEnd = String(wrappedEndMinutes % 60).padStart(2, "0");
 
     // Format the ending time
     const scrimTimeEnd = scrimHourEnd + ":" + scrimMinuteEnd;

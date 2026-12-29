@@ -67,41 +67,41 @@
         
         <div class="scrim-slot-config-box">
 
-            <label>Apply for all Scrim Posts:
-                <input type="checkbox" checked>
+            <label>Apply details across all Scrim Posts:
+                <input type="checkbox" id="apply-config-for-all-scrims" class="apply-config-for-all-scrims" checked>
             </label>
 
             <h2 id="week-of-scrim">This Week</h2>
 
-            <div class="scrolling-scrim-list">
-                <button id="scroll-scrim-list-left" class="scroll-scrim-list-left" hidden>&larr;</button>
-                <p id="scrim-post-range" class="scrim-post-range">Day XX:XX - Day XX:XX</p>
-                <button id="scroll-scrim-list-right" class="scroll-scrim-list-right">&rarr;</button>
-            </div>
+            <p id="scrim-post-range" class="scrim-post-range">Day XX:XX - Day XX:XX</p>
+            <br>
 
-                <fieldset class="div-filter" id="div-filter">
-                    <legend>Divisions:</legend>
-                    <label><input type="checkbox" name="div" value="10"><span>10</span></label>
-                    <label><input type="checkbox" name="div" value="9"><span>9</span></label>
-                    <label><input type="checkbox" name="div" value="8"><span>8</span></label>
-                    <label><input type="checkbox" name="div" value="7"><span>7</span></label>
-                    <label><input type="checkbox" name="div" value="6"><span>6</span></label>
-                    <label><input type="checkbox" name="div" value="5"><span>5</span></label>
-                    <label><input type="checkbox" name="div" value="4"><span>4</span></label>
-                    <label><input type="checkbox" name="div" value="3"><span>3</span></label>
-                    <label><input type="checkbox" name="div" value="2"><span>2</span></label>
-                    <label><input type="checkbox" name="div" value="1"><span>1</span></label>
-                    <label><input type="checkbox" name="div" value="X"><span>X</span></label>
-                </fieldset>
+            <fieldset class="div-filter" id="div-filter">
+                <legend>Divisions:</legend>
+                <label><input type="checkbox" name="div" value="10"><span>10</span></label>
+                <label><input type="checkbox" name="div" value="9"><span>9</span></label>
+                <label><input type="checkbox" name="div" value="8"><span>8</span></label>
+                <label><input type="checkbox" name="div" value="7"><span>7</span></label>
+                <label><input type="checkbox" name="div" value="6"><span>6</span></label>
+                <label><input type="checkbox" name="div" value="5"><span>5</span></label>
+                <label><input type="checkbox" name="div" value="4"><span>4</span></label>
+                <label><input type="checkbox" name="div" value="3"><span>3</span></label>
+                <label><input type="checkbox" name="div" value="2"><span>2</span></label>
+                <label><input type="checkbox" name="div" value="1"><span>1</span></label>
+                <label><input type="checkbox" name="div" value="X"><span>X</span></label>
+            </fieldset>
+            <br>
 
-                <textarea name="scrim-post-description"
-                id="scrim-post-description"
-                class="scrim-post-description"
-                placeholder="Optional description"></textarea>
+            <textarea name="scrim-post-description"
+            id="scrim-post-description"
+            class="scrim-post-description"
+            placeholder="Optional description"></textarea>
+            <br>
 
             <button id="close-scrim-config-btn">Cancel & Exit</button>
+            <button id="prev-scrim-post-btn">Previous Post</button>
             <button id="post-scrims-btn">Post!</button>
-            <button id="next-scrim-post-btn" hidden>Next</button>
+            <button id="next-scrim-post-btn" hidden>Next Post</button>
 
         </div>
 
