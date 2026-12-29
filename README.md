@@ -15,7 +15,7 @@ Scrim Finder is a one-page web app that lets Splatoon 3 competitive teams post a
     - Prevent showing Discord contact info if not logged in
   - Creating a Scrim Post
     - Selecting a time range in 30m intervals from one or multiple days at once
-    - Pop-up menu to fine-tune the timing in 15m intervals if needed, specify a div range (remembers last div range used), and a short optional description (team name specified automatically)
+    - Pop-up menu to specify a div range (remembers last div range used), and a short optional description (team name specified automatically)
     - Show the post on the calendar immediately after creation
   - Finding a Scrim
     - Show both this and next week on the page, navigating from one to the other via buttons on the sides
