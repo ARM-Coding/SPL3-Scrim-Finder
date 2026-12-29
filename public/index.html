@@ -19,11 +19,11 @@
         <div class="calendar-wrapper"> <!-- Main wrapper of the whole calendar -->
             <div class="calendar-top-toolbar"> <!-- The toolbar that sits on top of the calendar -->
                 <p class="filter-label">Filter by:</p>
-                <label class="team-search">Teams:
+                <label class="team-search">Team name:
                     <input type="text" title="Search teams by their name!">
                 </label>
                 <fieldset class="div-filter" id="div-filter">
-                    <legend>Divs:</legend>
+                    <legend>Divisions:</legend>
                     <label><input type="checkbox" name="div" value="10"><span>10</span></label>
                     <label><input type="checkbox" name="div" value="9"><span>9</span></label>
                     <label><input type="checkbox" name="div" value="8"><span>8</span></label>
@@ -54,13 +54,58 @@
                 </label>
                 <div class="scrim-actions">
                     <button id="cancel-scrim-btn" hidden>Cancel</button>
-                    <button id="confirm-scrim-btn" hidden>Confirm!</button>
+                    <button id="confirm-scrim-btn" hidden disabled>Confirm!</button>
                     <button class="new-scrim-btn" id="new-scrim-btn">+ New Scrim</button>
                 </div>
             </div>
         </div>
 
     </section>
+
+    <!-- Dialog menu for the set up process of all/each Scrim Post -->
+    <dialog id="scrim-slot-config-dialog" class="scrim-slot-config-dialog"> 
+        
+        <div class="scrim-slot-config-box">
+
+            <label>Apply for all Scrim Posts:
+                <input type="checkbox" checked>
+            </label>
+
+            <h2 id="week-of-scrim">This Week</h2>
+
+            <div class="scrolling-scrim-list">
+                <button id="scroll-scrim-list-left" class="scroll-scrim-list-left" hidden>&larr;</button>
+                <p id="scrim-post-range" class="scrim-post-range">Day XX:XX - Day XX:XX</p>
+                <button id="scroll-scrim-list-right" class="scroll-scrim-list-right">&rarr;</button>
+            </div>
+
+                <fieldset class="div-filter" id="div-filter">
+                    <legend>Divisions:</legend>
+                    <label><input type="checkbox" name="div" value="10"><span>10</span></label>
+                    <label><input type="checkbox" name="div" value="9"><span>9</span></label>
+                    <label><input type="checkbox" name="div" value="8"><span>8</span></label>
+                    <label><input type="checkbox" name="div" value="7"><span>7</span></label>
+                    <label><input type="checkbox" name="div" value="6"><span>6</span></label>
+                    <label><input type="checkbox" name="div" value="5"><span>5</span></label>
+                    <label><input type="checkbox" name="div" value="4"><span>4</span></label>
+                    <label><input type="checkbox" name="div" value="3"><span>3</span></label>
+                    <label><input type="checkbox" name="div" value="2"><span>2</span></label>
+                    <label><input type="checkbox" name="div" value="1"><span>1</span></label>
+                    <label><input type="checkbox" name="div" value="X"><span>X</span></label>
+                </fieldset>
+
+                <textarea name="scrim-post-description"
+                id="scrim-post-description"
+                class="scrim-post-description"
+                placeholder="Optional description"></textarea>
+
+            <button id="close-scrim-config-btn">Cancel & Exit</button>
+            <button id="post-scrims-btn">Post!</button>
+            <button id="next-scrim-post-btn" hidden>Next</button>
+
+        </div>
+
+    </dialog>
 
     <script type="module" src="js/app.js"></script>
 </body>

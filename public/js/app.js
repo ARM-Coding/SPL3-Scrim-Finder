@@ -1,9 +1,50 @@
-import { getFormattedWeekRange, getWeekReferenceDate } from './time.js';
+import { getWeekReferenceDate } from './time.js';
 import { generateCalendar, updateCalendarDates } from './render.js';
-import { updateSelectionInterface, syncHighlights } from './scrimCreation.js';
+import { updateScrimSelectionInterface, syncHighlights } from './scrimCreation.js';
+import { getFormattedWeekRange, getDayOfTheWeekUTILS } from './utils.js';
 
-generateCalendar(); // We generate the calendar DOM with JS
+// An array containing the days of the week, starting on Monday. (Default)
+const weekDays = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+];
 
+/*
+ * An array containing the days of the week, starting on Sunday.
+ * This'll be used for a future toggle for the sake of accesibility.
+ * Currently unused.
+ */ 
+const weekDaysAlt = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+]
+
+/**
+ * Alias for the method "getDayOfTheWeekUTILS" that lives in utils.js.
+ * If given an option of value 0, returns the name of the week day in full (e.g. Monday), 
+ * with an option of value 1 it returns the 3 first chars of the week day (e.g. Mon).
+ * @param {Date} referenceDate 
+ * @param {Number} option 
+ * @returns
+ * @author Alex
+ */
+export function getDayOfTheWeek(referenceDate = new Date(), option) {
+    return getDayOfTheWeekUTILS(referenceDate, weekDays, option);
+}
+
+generateCalendar(new Date(), weekDays); // We generate the calendar DOM with JS
+
+// We get necessary elements from the DOM
 const weekHeading = document.getElementById('week-on-grid');
 const prevWeekBtn = document.getElementById('prev-week-btn');
 const nextWeekBtn = document.getElementById('next-week-btn');
@@ -25,7 +66,7 @@ function updateWeekView() {
     }
 
     // Updates the dates assigned to each calendar cell so it matches as expected
-    updateCalendarDates(referenceDate);
+    updateCalendarDates(referenceDate, weekDays);
 
     // Hide the prevWeekBtn if clicked according to the offset
     if (prevWeekBtn) {

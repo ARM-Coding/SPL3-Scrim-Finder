@@ -29,35 +29,6 @@ export function getCurrentWeekRange(referenceDate = new Date()) {
 }
 
 /**
- * Formats the days to the "Month XX" format (e.g. Dec 21)
- * @param {*} date 
- * @returns 
- * @author Alex
- */
-export function formatMonthDay(date) {
-    return date.toLocaleDateString('en-US', {
-        month: 'short', // Abbreviated month name (Jan, Feb...)
-        day: 'numeric', // Day of the month with no zeros
-    });
-}
-
-/**
- * Returns a String with the format "Month XX - Month xx" (e.g. Dec 21 - Dec 27)
- * @param {*} referenceDate 
- * @returns
- * @author Alex 
- */
-export function getFormattedWeekRange(referenceDate = new Date()) {
-    const { start, end } = getCurrentWeekRange(referenceDate);
-    return `${formatMonthDay(start)} - ${formatMonthDay(end)}`;
-    /*
-     * The expression ` ` allows you to execute a JS function directly in the return.
-     * 
-     * The expression ${} lets you use that result.
-     */
-}
-
-/**
  * Returns a date shifted by the given number of weeks from today
  * @param {number} weekOffset is 0 for current week, and 1 for next week.
  * @returns {Date}
@@ -67,4 +38,18 @@ export function getWeekReferenceDate(weekOffset = 0) {
     const date = new Date();
     date.setDate(date.getDate() + weekOffset * 7);
     return date;
+}
+
+/**
+ * Returns true if the given half-slot (dateKey + minutes since midnight) is in the past
+ * @param {string} dateKey -> Date passed to compare
+ * @param {number} minutes -> Minutes of the day we're comparing to today's time
+ * @param {Date} now -> Today's date and time
+ * @returns {boolean}
+ * @author Alex (with AI refactorization)
+ */
+export function isSlotInPast(dateKey, minutes, now = new Date()) {
+    const [year, month, day] = dateKey.split('-').map(Number);
+    const slotTime = new Date(year, month - 1, day, 0, minutes, 0, 0);
+    return slotTime < now;
 }

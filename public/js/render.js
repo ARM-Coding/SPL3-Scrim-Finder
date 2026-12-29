@@ -1,32 +1,7 @@
-import { getCurrentWeekRange } from './time.js';
+import { getCurrentWeekRange, isSlotInPast } from './time.js';
+import { getDateKey } from './utils.js';
 
 const weekCalendar = document.getElementById("week-calendar"); // Calendar container
-
-// An array containing the days of the week, starting on Monday. (Default)
-const weekDays = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
-];
-
-/*
- * An array containing the days of the week, starting on Sunday.
- * This'll be used for a future toggle for the sake of accesibility.
- * Currently unused.
- */ 
-const weekDaysAlt = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday"
-]
 
 /*
  * Defining the time cofiguration of the calendar
@@ -39,7 +14,7 @@ const interval = 60; // Goes in 60m intervals
  * Generates the calendar of the week, from Monday to Sunday, and from 00:00 to 24:00
  * @author Alex
  */
-export function generateCalendar(referenceDate = new Date()) {
+export function generateCalendar(referenceDate = new Date(), weekDays) {
     const { start: weekStart } = getCurrentWeekRange(referenceDate);
     
     // Create the header on the top-left corner of the calendar with the word "Time"
@@ -82,12 +57,16 @@ export function generateCalendar(referenceDate = new Date()) {
          * Create the HTML element that'll host the actual time slots within the calendar,
          * insert the correspondent time, and insert it into the calendar
          */
-        const timeLabel = document.createElement('time');
-        timeLabel.classList.add('time-slot');
-        timeLabel.textContent = formattedTime;
-        timeLabel.dateTime = formattedTime;
+        const timeSlot = document.createElement('div');
+        timeSlot.classList.add('time-slot');
+        if (minutes > 0) {
+            const timeLabel = document.createElement('time');
+            timeLabel.textContent = formattedTime;
+            timeLabel.dateTime = formattedTime;
+            timeSlot.appendChild(timeLabel);
+        }
 
-        weekCalendar.appendChild(timeLabel);
+        weekCalendar.appendChild(timeSlot);
 
         /*
          * For each time slot we generate, we generate 7 calendar cells, one for each day of the week.
@@ -137,15 +116,17 @@ export function generateCalendar(referenceDate = new Date()) {
  * Updates the dataset.date of every half-slot to match the week of referenceDate
  * @param {Date} referenceDate -> The date used as reference to update the calendar data
  */
-export function updateCalendarDates(referenceDate = new Date()) {
+export function updateCalendarDates(referenceDate = new Date(), weekDays) {
     const { start: weekStart } = getCurrentWeekRange(referenceDate);
+    const now = new Date();
+    const todayKey = getDateKey(now, 1);
 
     const dateByDay = {}; // An object that will save the date that corresponds to each day of the week (Mon, Tue...)
     for (let dayIndex = 0; dayIndex < weekDays.length; dayIndex++) {
         const dayDate = new Date(weekStart);
         dayDate.setDate(weekStart.getDate() + dayIndex);
 
-        /**
+        /*
          * This'll result in something like:
          * {
                 monday: "2026-12-28",
@@ -157,8 +138,16 @@ export function updateCalendarDates(referenceDate = new Date()) {
                 sunday: "2027-1-3"
             }
          */
-        dateByDay[weekDays[dayIndex].toLowerCase()] =
-            `${dayDate.getFullYear()}-${dayDate.getMonth() + 1}-${dayDate.getDate()}`;
+        dateByDay[weekDays[dayIndex].toLowerCase()] = getDateKey(dayDate, 1);
+    }
+
+    // Highlight today's weekday header in the calendar
+    const dayHeaders = weekCalendar.querySelectorAll('.calendar-header');
+    for (let i = 0; i < weekDays.length; i++) {
+        const header = dayHeaders[i + 1]; // index 0 is the "Time" header
+        if (!header) continue;
+        const dayKey = dateByDay[weekDays[i].toLowerCase()];
+        header.classList.toggle('today', dayKey === todayKey);
     }
 
     const cells = weekCalendar.querySelectorAll('.calendar-cell'); // Gets all the cells of the calendar
@@ -166,9 +155,12 @@ export function updateCalendarDates(referenceDate = new Date()) {
         const dateKey = dateByDay[cell.dataset.day]; // Saves the full date of the cell's week day
         if (!dateKey) continue; // If it doesnt exist, skip to next iteration
 
-        // We assign that full date to each of the half slots
+        // We assign that full date to each of the half slots and disable past slots
         for (const halfCell of cell.querySelectorAll('.half-slot')) {
             halfCell.dataset.date = dateKey;
+            const inPast = isSlotInPast(dateKey, Number(halfCell.dataset.minutes), now);
+            halfCell.disabled = inPast;
+            halfCell.classList.toggle('past-slot', inPast);
         }
     }
 }

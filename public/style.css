@@ -16,7 +16,7 @@ header button {
     justify-self: end;
 }
 
-h2 {
+header h2 {
     margin: 0;
     text-align: center;
 }
@@ -155,19 +155,31 @@ h2 {
     border-right: 1px solid #000;
 }
 
+.calendar-header.today {
+    background-color: #fff3b0;
+}
+
 .time-slot {
     font-size: 0.78rem;
     border-right: 1px solid #000;
     cursor: default;
+    align-items: flex-start;
+    padding: 0;
+}
+
+.time-slot time {
+    transform: translateY(-50%);
+    line-height: 1;
 }
 
 .calendar-cell {
     display: flex;
     flex-direction: column;
     margin: 0;
-    border: 1px solid #ccc;
+    outline: 1px solid #ccc;
     background-color: #fff;
     padding: 0;
+    height: 1.5rem;
 }
 
 .calendar-cell:hover {
@@ -180,11 +192,17 @@ h2 {
     background: transparent;
     padding: 0;
 }
-.half-slot.highlighted,
-.half-slot.highlighted:hover {
+.half-slot.highlighted-temp,
+.half-slot.highlighted-temp:hover {
     background-color: #8ad8ff;
 }
 
 .half-slot:hover {
     background-color: #e9e9e9;
+}
+
+.half-slot.past-slot,
+.half-slot.past-slot:hover {
+    background-color: #e9e9e9;
+    cursor: default;
 }
