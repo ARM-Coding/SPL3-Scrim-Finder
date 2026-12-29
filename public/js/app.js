@@ -21,21 +21,6 @@ const weekDays = [
     ...baseWeekDays.slice(0, todayMonIndex)
 ];
 
-/*
- * An array containing the days of the week, starting on Sunday.
- * This'll be used for a future toggle for the sake of accesibility.
- * Currently unused.
- */ 
-const weekDaysAlt = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday"
-]
-
 /**
  * Alias for the method "getDayOfTheWeekUTILS" that lives in utils.js.
  * If given an option of value 0, returns the name of the week day in full (e.g. Monday), 

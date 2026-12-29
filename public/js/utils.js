@@ -109,6 +109,21 @@ export function getDayOfTheWeekUTILS(referenceDate = new Date(), weekDays, optio
 }
 
 /**
+ * Returns the day of the month with its English ordinal suffix (e.g. 1st, 2nd, 3rd, 4th, 11th, 21st)
+ * @param {number} day
+ * @returns {string}
+ */
+export function getOrdinalDay(day) {
+    if (day >= 11 && day <= 13) return `${day}th`;
+    switch (day % 10) {
+        case 1: return `${day}st`;
+        case 2: return `${day}nd`;
+        case 3: return `${day}rd`;
+        default: return `${day}th`;
+    }
+}
+
+/**
  * Check if a given interval overlaps with another one. 
  * All 4 paramenters are minutes counted from midnight to midnight.
  * @param {Number} currentStart -> Start of the current interval

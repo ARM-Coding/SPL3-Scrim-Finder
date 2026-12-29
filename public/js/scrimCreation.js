@@ -1,4 +1,4 @@
-import { thisOrNextWeek, doIntervalsOverlap } from "./utils.js";
+import { doIntervalsOverlap, getOrdinalDay } from "./utils.js";
 import { getDayOfTheWeek } from "./app.js";
 
 // We get the buttons needed for managing Scrims on the calendar
@@ -30,11 +30,11 @@ const postScrimsBtn = document.getElementById("post-scrims-btn");
 const nextScrimBtn = document.getElementById("next-scrim-post-btn");
 const prevScrimBtn = document.getElementById("prev-scrim-post-btn");
 
-// Save the week label of the Dialog menu ("This Week", "Next Week", etc)
-const weekSelected = document.getElementById("week-of-scrim");
-
 // Save date range that scrim starts and ends on
 const scrimPostRange = document.getElementById("scrim-post-range");
+
+// Save the main title fom the Dialog menu
+const dialogHeader = document.getElementById("dialog-info-title");
 
 /*
  * This Array holds the Scrim Posts the user created and confirmed.
@@ -376,6 +376,7 @@ applyConfigForAllScrimsCheck.addEventListener('change', () => {
 /**
  * 
  * @param {Array} mergedSlots 
+ * @param {Number} numberOfScrimPosts 
  * @author Alex
  */
 function setUpScrimPosts(mergedSlots, numberOfScrimPosts) {
@@ -387,7 +388,6 @@ function setUpScrimPosts(mergedSlots, numberOfScrimPosts) {
     updateDialogInfoAndBtns();
 
     configureScrims.showModal();
-    updateWeekLabelOnScrimCreation(mergedSlots[currentlyViewedScrimPost]);
     updateRangeLabelOnScrimCreation(mergedSlots[currentlyViewedScrimPost]);
 
 }
@@ -399,45 +399,8 @@ closeScrimsConfig.addEventListener('click', () => {
 });
 
 /**
- * Changes the week label of the dialog box to show 
- * "This Week", "Next Week", or "Starts This Week, Ends Next Week" accordingly.
- * @param {Object} object
- * @author Alex
- */
-function updateWeekLabelOnScrimCreation({
-    dateStart,
-    dateEnd
-}) {
-    // Figure out in what weeks its starting and ending date fall on.
-    const startWeek = thisOrNextWeek(dateStart);
-    const endWeek = thisOrNextWeek(dateEnd);
-
-    // If both start and end date are this week, show "This Week"
-    if (startWeek === "thisWeek" &&
-        endWeek === "thisWeek") {
-        weekSelected.innerText = "This Week";
-    // If both start and end date are next week, show "Next Week"
-    } else if (startWeek === "nextWeek" &&
-                endWeek === "nextWeek") {
-        weekSelected.innerText = "Next Week";
-    // If the start date is this week, and the end date is next week, show "Starts This Week, Ends Next Week"
-    } else if (startWeek === "thisWeek" &&
-                endWeek === "nextWeek") {
-        weekSelected.innerText = "Starts This Week, Ends Next Week";
-    // Failsafe
-    } else if (startWeek === "error" &&
-                endWeek === "error") {
-        weekSelected.innerText = "Unknown Week";
-    // Failsafe
-    } else {
-        weekSelected.innerText = "Unknown Week";
-    }
-
-}
-
-/**
  * Changes the text of the selected Scrim Post being configured to show its starting date and time, 
- * as well as its ending date and time
+ * as well as its ending date and time (e.g. "Monday, Jan 1st, 12:00 - Tuesday, Jan 2nd, 12:00")
  * @param {Object} object 
  * @author Alex
  */
@@ -447,9 +410,6 @@ function updateRangeLabelOnScrimCreation({
     startTime,
     endTime
 }) {
-    // Figure the name of the week day it starts and ends on
-    const scrimWeekDayStart = getDayOfTheWeek(dateStart, 1);
-
     // Compute ending date (adding 30m since the last selected half-slot is inclusive)
     const totalEndMinutes = endTime + 30;
     const endDayOffset = Math.floor(totalEndMinutes / 1440);
@@ -457,12 +417,20 @@ function updateRangeLabelOnScrimCreation({
 
     const effectiveDateEnd = new Date(dateEnd);
     effectiveDateEnd.setDate(effectiveDateEnd.getDate() + endDayOffset);
-    const scrimWeekDayEnd = getDayOfTheWeek(effectiveDateEnd, 1);
+
+    const scrimWeekDayStart = getDayOfTheWeek(dateStart, 0);
+    const scrimWeekDayEnd = getDayOfTheWeek(effectiveDateEnd, 0);
+
+    const startMonth = dateStart.toLocaleDateString('en-US', { month: 'long' }).slice(0, 3);
+    const endMonth = effectiveDateEnd.toLocaleDateString('en-US', { month: 'long' }). slice(0, 3);
+
+    const startOrdinalDay = getOrdinalDay(dateStart.getDate());
+    const endOrdinalDay = getOrdinalDay(effectiveDateEnd.getDate());
 
     // Retrieve the hour of the day it starts on from the minutes since midnight stored on "startTime"
     const scrimHourStart = String(Math.floor(startTime / 60)).padStart(2, "0");
 
-    //Retrieve minutes of that hour
+    // Retrieve minutes of that hour
     const scrimMinuteStart = String(startTime % 60).padStart(2, "0");
 
     // Format the starting time
@@ -475,7 +443,7 @@ function updateRangeLabelOnScrimCreation({
     const scrimTimeEnd = scrimHourEnd + ":" + scrimMinuteEnd;
 
     // Build the final label
-    const finalString = scrimWeekDayStart + " " + scrimTimeStart + " - " + scrimWeekDayEnd + " " + scrimTimeEnd;
+    const finalString = `${scrimWeekDayStart}, ${startMonth} ${startOrdinalDay}, ${scrimTimeStart} - ${scrimWeekDayEnd}, ${endMonth} ${endOrdinalDay}, ${scrimTimeEnd}`;
     
     // Apply it!
     scrimPostRange.innerText = finalString;
