@@ -34,17 +34,20 @@ export function getFormattedWeekRange(referenceDate = new Date()) {
  */
 export function thisOrNextWeek(referenceDate = new Date()) {
 
-    const weekRangeOfArgument = getCurrentWeekRange(referenceDate);
     const weekRangeOfToday = getCurrentWeekRange();
     const nextWeekDate = new Date();
     nextWeekDate.setDate(nextWeekDate.getDate() + 7);
     const weekRangeOfNextWeek = getCurrentWeekRange(nextWeekDate);
 
-    if (weekRangeOfArgument.start.getTime() === weekRangeOfToday.start.getTime() &&
-        weekRangeOfArgument.end.getTime() === weekRangeOfToday.end.getTime()) {
+    const targetDate = new Date(referenceDate);
+    targetDate.setHours(0, 0, 0, 0);
+    const targetTime = targetDate.getTime();
+
+    if (targetTime >= weekRangeOfToday.start.getTime() &&
+        targetTime <= weekRangeOfToday.end.getTime()) {
         return "thisWeek";
-    } else if (weekRangeOfArgument.start.getTime() === weekRangeOfNextWeek.start.getTime() &&
-                weekRangeOfArgument.end.getTime() === weekRangeOfNextWeek.end.getTime()) {
+    } else if (targetTime >= weekRangeOfNextWeek.start.getTime() &&
+                targetTime <= weekRangeOfNextWeek.end.getTime()) {
         return "nextWeek";
     } else {
         return "error";

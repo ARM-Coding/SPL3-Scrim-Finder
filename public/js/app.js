@@ -3,8 +3,8 @@ import { generateCalendar, updateCalendarDates } from './render.js';
 import { updateScrimSelectionInterface, syncHighlights } from './scrimCreation.js';
 import { getFormattedWeekRange, getDayOfTheWeekUTILS } from './utils.js';
 
-// An array containing the days of the week, starting on Monday. (Default)
-const weekDays = [
+// An array containing the days of the week, starting on Monday. (Used for day-name lookups)
+const baseWeekDays = [
     "Monday",
     "Tuesday",
     "Wednesday",
@@ -12,6 +12,13 @@ const weekDays = [
     "Friday",
     "Saturday",
     "Sunday"
+];
+
+// Rotate weekDays so the calendar starts on today's day of the week and spans 7 days
+const todayMonIndex = (new Date().getDay() + 6) % 7;
+const weekDays = [
+    ...baseWeekDays.slice(todayMonIndex),
+    ...baseWeekDays.slice(0, todayMonIndex)
 ];
 
 /*
@@ -39,7 +46,7 @@ const weekDaysAlt = [
  * @author Alex
  */
 export function getDayOfTheWeek(referenceDate = new Date(), option) {
-    return getDayOfTheWeekUTILS(referenceDate, weekDays, option);
+    return getDayOfTheWeekUTILS(referenceDate, baseWeekDays, option);
 }
 
 generateCalendar(new Date(), weekDays); // We generate the calendar DOM with JS

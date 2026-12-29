@@ -6,26 +6,21 @@
  */
 export function getCurrentWeekRange(referenceDate = new Date()) {
     /*
-     * 1. We make an unlinked copy of today's date (JS being JS)
-     * 2. Count how many days ago last Monday was
-     * 3. Calculate the day the current week started
-     * 4. Normalize the obtained time
+     * Make an unlinked copy of the reference date and normalize it to local midnight. 
+     * That date is the first day of the visible 7-day window
      */
-    const start = new Date(referenceDate); // 
-    const daysSinceMonday = (start.getDay() + 6) % 7;
-    start.setDate(start.getDate() - daysSinceMonday);
-    start.setHours(0, 0, 0, 0); 
+    const start = new Date(referenceDate);
+    start.setHours(0, 0, 0, 0);
 
     /*
-     * 1. We create a new variable (end) that initially stores the start of the week we just obtained
-     * 2. Add 6 days to get to Sunday (Monday is 0, Sunday is 6)
-     * 3. Normalize the obtained time
+     * 1. Copy the start date and add 6 days to cover 7 visible days total
+     * 2. Normalize the end of day
      */
-    const end = new Date(start); 
+    const end = new Date(start);
     end.setDate(start.getDate() + 6);
     end.setHours(23, 59, 59, 999);
 
-    return { start, end }; // Return the correct dates of both the start and end of the week
+    return { start, end };
 }
 
 /**

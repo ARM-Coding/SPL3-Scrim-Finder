@@ -78,11 +78,7 @@ export function generateCalendar(referenceDate = new Date(), weekDays) {
             dayDate.setDate(weekStart.getDate() + dayIndex);
 
             // Here we build the string that'll go in the dataset of each halfCell, which is the complete date
-            const dateKey = [
-                dayDate.getFullYear(),
-                String(dayDate.getMonth() + 1).padStart(2, '0'),
-                String(dayDate.getDate()).padStart(2, '0')
-            ].join('-');
+            const dateKey = getDateKey(dayDate, 1);
 
             // The cell itself
             const cell = document.createElement("div");
