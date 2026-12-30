@@ -11,8 +11,25 @@
     <header>
         <h1>Scrim Finder</h1>
         <h2 id="week-on-grid">Start - End</h2>
-        <button type="button" id="login-btn">Log in</button>
+        <button type="button" id="open-login-btn">Log in</button>
+        <p id="username-display" hidden>Username</p>
     </header>
+
+    <dialog id="login-menu" class="login-menu"> <!-- Menu for logging in -->
+
+        <label>Insert your Nickname: 
+            <input type="text" name="user-nickname" id="user-nickname">
+        </label>
+        <br>
+
+        <label>Insert your Team's Name: 
+            <input type="text" name="user-team-name" id="user-team-name">
+        </label>
+        <br>
+
+        <button type="button" id="login-btn">Log In</button>
+
+    </dialog>
 
     <section>
 
@@ -71,7 +88,7 @@
                 <input type="checkbox" id="apply-config-for-all-scrims" class="apply-config-for-all-scrims" checked>
             </label>
 
-            <h1 id="dialog-info-title">Setting up the Posts!</h1>
+            <h1 id="dialog-info-title">Lets set up the posts!</h1>
 
             <h3 id="scrim-post-range" class="scrim-post-range">Day, Month 1st, XX:XX - Day, Month 2nd, XX:XX</h3>
 
